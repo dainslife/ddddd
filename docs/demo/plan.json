@@ -1,0 +1,12 @@
+{
+  "source_key": "wtd-mcp",
+  "project": {"title": "wtd MCP"},
+  "tasks": [
+    {"key": "spec", "title": "기획서 쓰기", "section": "준비", "start": "2026-12-26", "due": "2026-12-26", "status": "done"},
+    {"key": "cloud", "title": "첫 버전 만들기", "section": "만들기", "start": "2026-12-27", "days": 3, "after": ["spec"]},
+    {"key": "mac", "title": "wtd에 붙이기", "section": "만들기", "days": 2, "after": ["cloud"]}
+  ],
+  "milestones": [
+    {"key": "use", "title": "실제로 써 보기", "date": "2026-12-31"}
+  ]
+}
