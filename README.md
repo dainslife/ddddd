@@ -1,48 +1,64 @@
 # wtd_plan
 
-AI가 대화에서 정리한 계획(프로젝트, 할 일, 기간, 순서)을 할 일 앱 wtd에 한 번에 넣는 MCP 도구예요. 같은 계획을 다시 넣으면 할 일이 두 벌 생기지 않고 갱신돼요. 간트와 칸반은 wtd가 그려요.
+**AI와 나눈 대화를 할 일 앱 wtd의 계획으로 바꿔 넣는 MCP 서버예요.**
 
-지금은 시험용 저장소로만 돌아가요. 진짜 wtd에는 아직 연결하지 않았어요.
+"지금까지 얘기한 것 계획으로 정리해서 wtd에 넣어 줘"라고 하면, AI가 프로젝트, 할 일, 기간, 순서를 데이터로 정리해 이 서버에 보내요. 서버는 무엇이 바뀔지 먼저 보여 주고, 확인을 받으면 한 번에 넣어요. 간트와 칸반은 wtd가 그려요.
 
-- 예제 간트: [docs/demo/gantt.html](docs/demo/gantt.html) (내려받아 브라우저로 열어요)
-- wtd에 붙이는 방법: [docs/integration-guide.md](docs/integration-guide.md)
-- wtd에 대한 가정: [docs/wtd-assumptions.md](docs/wtd-assumptions.md)
+> **지금 상태:** 첫 버전이에요. 시험용 저장소(파일 하나)에만 넣어요. **진짜 wtd에는 아직 연결되지 않아서, 넣어도 wtd 화면에는 나타나지 않아요.**
 
-## 도구
+## 무엇이 좋은가요
 
-| 이름 | 하는 일 | 쓰기 |
-|---|---|---|
-| `preview_plan` | 무엇이 바뀔지 보여 줘요 | 안 해요 |
-| `apply_plan` | 미리 본 그대로 한 묶음으로 넣어요 | 해요 |
-| `get_plan` | 지금 계획을 읽어요 | 안 해요 |
-| `undo_plan` | 넣은 묶음 하나를 통째로 되돌려요 | 해요 |
+- **다시 넣어도 두 벌이 안 돼요.** 같은 계획을 또 보내면 달라진 것만 고쳐요.
+- **내가 고친 것을 지켜요.** 옮긴 날짜, 완료 표시, 버린 할 일을 AI가 덮어쓰지 않아요.
+- **넣기 전에 볼 수 있어요.** 미리 본 뒤에 데이터가 바뀌었으면 넣지 않고 멈춰요.
+- **한 번에 되돌려요.** 넣은 묶음을 통째로 없던 일로 할 수 있어요.
 
-입력 예는 [docs/demo/plan.json](docs/demo/plan.json)에 있어요.
+## 무엇이 필요한가요
 
-## 돌려 보기
+| 필요한 것 | 왜 |
+|---|---|
+| [Dart SDK](https://dart.dev/get-dart) 3.14 이상 | 서버를 만들 때 써요. |
+| 인터넷 | 처음 만들 때 패키지와 SQLite를 내려받아요. 만든 뒤에는 인터넷을 쓰지 않아요. |
+| MCP를 쓰는 AI 앱 | Claude Code나 Claude Desktop 같은 것이에요. |
 
-Dart 3.14 이상이 필요해요.
+wtd는 아직 없어도 돼요. 계정, API 키, 비밀번호도 필요 없어요.
+
+## 5분 안에 써 보기
 
 ```bash
-tools/check.sh                      # 형식, 분석, 시험, 예제를 한 번에 확인
-dart run bin/wtd_plan_mcp.dart --db test.sqlite --mode read-write
-dart run tools/make_demo.dart       # 예제 간트 다시 그리기
+git clone -b claude/keen-cray-ojwg23 https://github.com/dainslife/ddddd.git
+cd ddddd
+dart pub get
+dart build cli -o build/cli
+claude mcp add wtd-plan -- "$PWD/build/cli/bundle/bin/wtd_plan_mcp" --db "$PWD/test.sqlite" --mode read-write
 ```
 
-`--mode`를 안 적으면 읽기 전용이에요. 다른 앱이 만든 DB 파일은 열지 않아요.
+Claude Code를 새로 열고 이렇게 말해 봐요.
 
-## 기획에 없어서 정한 것
+> 이사 준비 계획을 세워서 wtd-plan에 넣어 줘. 넣기 전에 먼저 보여 줘.
 
-- **마일스톤도 같은 제목이면 멈춰요.** 그래서 마일스톤도 `id`와 `allow_duplicate`를 받아요. 빼는 기능은 없어요.
-- **key는 할 일과 마일스톤을 통틀어 하나씩만 써요.**
-- **우리가 `remove`로 뺀 할 일을 다시 넣으면 되살려요.** 사용자가 버린 것은 되살리지 않아요.
-- **사용자가 끊은 순서와 지운 구획도 다시 만들지 않아요.** 구획 이름을 바꾸면 새 이름을 따라가요.
-- **앞 할 일 가운데 하나라도 날짜가 없으면** 시작일을 계산하지 않고 비워 둬요.
-- **사용자가 날짜 한쪽만 옮겨서** 계획을 넣으면 앞뒤가 뒤집힐 때는 사용자 날짜를 지켜요.
-- **취소된 할 일도** 완료된 것처럼 다시 열지 않아요.
-- **적용 결과는 저장소에 남아요.** 서버를 껐다 켠 뒤 같은 `preview_id`로 불러도 두 번 쓰지 않아요. 적용하지 않은 미리 보기는 서버를 끄면 사라져요.
-- **바꿀 것이 없으면** 묶음을 만들지 않아요. 이때 `batch_id`는 null이에요.
-- **미리 보기에는 메모 내용 대신 글자 수만 나와요.**
+Claude Desktop에 연결하는 방법과 자세한 사용법은 [사용 매뉴얼](docs/manual.md)에 있어요.
+
+## 도구 네 개
+
+| 이름 | 하는 일 | 데이터를 바꾸나요 |
+|---|---|---|
+| `preview_plan` | 넣으면 무엇이 바뀔지 보여 줘요 | 아니요 |
+| `apply_plan` | 미리 본 그대로 넣어요 | 네 |
+| `get_plan` | 지금 계획을 읽어요 | 아니요 |
+| `undo_plan` | 넣은 묶음 하나를 되돌려요 | 네 |
+
+## 문서
+
+- [사용 매뉴얼](docs/manual.md): 설치, 쓰는 법, 규칙, 문제 해결
+- [wtd 매뉴얼(초안)](docs/wtd-manual.md): 할 일 앱 wtd가 무엇이고 어떻게 움직이는지
+- [예제 간트](docs/demo/gantt.html): 내려받아 브라우저로 열어요
+- [wtd에 붙이기](docs/integration-guide.md): 맥에서 할 다음 작업
+- [wtd에 대한 가정](docs/wtd-assumptions.md): 맥에서 확인할 것
+
+## 개발할 때
+
+`tools/check.sh`가 형식, 분석, 시험, 예제를 한 번에 확인해요. 예제 간트는 `dart run tools/make_demo.dart`로 다시 그려요.
 
 ## 코드 자리
 
